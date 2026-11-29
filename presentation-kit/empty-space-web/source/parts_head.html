@@ -1,0 +1,84 @@
+<title>The Architecture of Empty Space</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one 1920x1080 stage scaled to the window. A WebGL camera walks through each photo's doorway into the next space;
+   the words are live HTML above it. Single dark look by design (a projection room), so no light theme. */
+@font-face { font-family: "Cormorant"; src: url(__F_CG500__) format("woff2"); font-weight: 500; font-style: normal; font-display: block; }
+@font-face { font-family: "Cormorant"; src: url(__F_CG600__) format("woff2"); font-weight: 600; font-style: normal; font-display: block; }
+@font-face { font-family: "Cormorant"; src: url(__F_CG500I__) format("woff2"); font-weight: 500; font-style: italic; font-display: block; }
+@font-face { font-family: "Manrope"; src: url(__F_MR300__) format("woff2"); font-weight: 300; font-display: block; }
+@font-face { font-family: "Manrope"; src: url(__F_MR400__) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Manrope"; src: url(__F_MR600__) format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Amiri"; src: url(__F_AM400__) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Amiri"; src: url(__F_AM700__) format("woff2"); font-weight: 700; font-display: block; }
+:root {
+  --void: #0B0B0C; --ink: #F3EEE6; --mist: #BDB5AA; --dim: #857D73; --terra: #D49A7E; --hair: rgba(243, 238, 230, .16);
+  --panel: rgba(16, 15, 15, .9);
+  --serif: "Cormorant", Georgia, "Times New Roman", serif;
+  --sans: "Manrope", "Segoe UI", Arial, sans-serif;
+  --arabic: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--void); color: var(--ink); font-family: var(--sans); overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0;
+  -webkit-font-smoothing: antialiased; }
+html:fullscreen body { padding: 0; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; overflow: hidden;
+  background: var(--void); cursor: pointer; opacity: 0; transition: opacity 1.2s ease; }
+#stage.ready { opacity: 1; }
+#gl { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+.fb { position: absolute; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; }
+.fb.on { opacity: 1; }
+.slide { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.slide.live { visibility: visible; }
+.col { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.kicker { font: 600 15px/1.2 var(--sans); letter-spacing: .34em; text-transform: uppercase; color: var(--terra); }
+.kicker.dim { color: var(--dim); }
+.h { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 78px; line-height: 1.02; letter-spacing: -.005em; color: var(--ink); text-wrap: balance; }
+.h.xl { font-size: 128px; line-height: .95; }
+.h.xxl { font-size: 150px; line-height: .92; }
+.rule { width: 120px; height: 2px; background: var(--terra); transform-origin: 0 50%; }
+.rule.c { margin-inline: auto; transform-origin: 50% 50%; }
+.p { margin: 0; font: 400 25px/1.62 var(--sans); color: var(--mist); }
+.tag { margin: 0; font: 300 34px/1.3 var(--sans); color: var(--ink); letter-spacing: .01em; }
+.pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.pts li { display: flex; gap: 20px; align-items: baseline; font: 400 22px/1.45 var(--sans); color: var(--mist); }
+.pts b { color: var(--ink); font-weight: 600; }
+.dm { flex: none; width: 9px; height: 9px; background: var(--terra); transform: rotate(45deg); position: relative; top: -3px; }
+.q { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 33px; line-height: 1.24; color: var(--terra); }
+.w { display: inline-block; white-space: nowrap; }
+.u { display: inline-block; white-space: pre; }
+.wm { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .14em; margin: 0 -.04em -.14em; }
+.wi { display: inline-block; }
+.lw { display: inline-block; }
+.center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 30px; }
+.ar-h { margin: 0; font: 700 64px/1.3 var(--arabic); color: var(--ink); direction: rtl; }
+.ar-names { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; direction: rtl; }
+.ar-names li { font: 400 40px/1.45 var(--arabic); color: var(--ink); }
+.frame { position: absolute; left: 50%; top: 50%; width: 760px; height: 820px; margin: -410px 0 0 -380px; border: 1px solid rgba(212, 154, 126, .45); }
+.chrome { position: absolute; left: 0; right: 0; pointer-events: none; transition: opacity .8s ease; }
+.chrome.off { opacity: 0; }
+#top { top: 44px; display: flex; justify-content: space-between; padding: 0 120px; font: 600 13px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--dim); }
+#count { font-variant-numeric: tabular-nums; color: var(--mist); }
+#bar { bottom: 44px; margin: 0 120px; height: 1px; background: var(--hair); }
+#fill { height: 1px; width: 0; background: var(--terra); transition: width 1.6s cubic-bezier(.65, 0, .35, 1); }
+#ui { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 5;
+  display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--panel); border: 1px solid var(--hair); transition: opacity .5s ease; }
+#ui.idle { opacity: 0; }
+#ui button { all: unset; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); font: 600 14px/1 var(--sans); }
+#ui button:hover { background: rgba(212, 154, 126, .18); }
+#ui button:focus-visible { outline: 2px solid var(--terra); outline-offset: 1px; }
+#ui button[aria-pressed="false"] { color: var(--dim); }
+#hint { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; white-space: nowrap;
+  font: 500 14px/1 var(--sans); letter-spacing: .08em; color: var(--mist); background: var(--panel); border: 1px solid var(--hair);
+  border-radius: 999px; padding: 11px 20px; transition: opacity .8s ease; pointer-events: none; }
+#hint.gone { opacity: 0; }
+#notes { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 58px); max-height: 40vh; overflow: auto; z-index: 4; box-sizing: border-box;
+  background: var(--panel); border: 1px solid var(--hair); border-radius: 14px; padding: 16px 20px; font: 17px/1.55 var(--sans); color: var(--ink); }
+#notes b { display: block; margin-bottom: 8px; font: 600 12px/1 var(--sans); letter-spacing: .2em; color: var(--terra); }
+@media (max-width: 640px) { #hint { white-space: normal; text-align: center; width: min(86vw, 420px); } }
+.flipw { perspective: 700px; }
+.lw, .u, .wi { will-change: transform, opacity; }

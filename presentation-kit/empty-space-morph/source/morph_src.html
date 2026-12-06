@@ -1,0 +1,343 @@
+<title>The Architecture of Empty Space</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one 1920x1080 stage over a night sky that never leaves the screen. Photos in arched frames fly in and out,
+   the big title morphs into the header, and one terracotta bar slides to each new heading. Single dark look by design. */
+@font-face { font-family: "Anton"; src: url(__F_AN400__) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Cormorant"; src: url(__F_CG600__) format("woff2"); font-weight: 600; font-style: normal; font-display: block; }
+@font-face { font-family: "Cormorant"; src: url(__F_CG500I__) format("woff2"); font-weight: 500; font-style: italic; font-display: block; }
+@font-face { font-family: "Manrope"; src: url(__F_MR300__) format("woff2"); font-weight: 300; font-display: block; }
+@font-face { font-family: "Manrope"; src: url(__F_MR400__) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Manrope"; src: url(__F_MR600__) format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Amiri"; src: url(__F_AM400__) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Amiri"; src: url(__F_AM700__) format("woff2"); font-weight: 700; font-display: block; }
+:root {
+  --night: #070B1A; --ink: #F6F1EA; --mist: #CDD2DE; --dim: #8D93A8; --terra: #E59B72; --hair: rgba(246, 241, 234, .18);
+  --panel: rgba(9, 13, 30, .88);
+  --display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --serif: "Cormorant", Georgia, "Times New Roman", serif;
+  --sans: "Manrope", "Segoe UI", Arial, sans-serif;
+  --arabic: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--night); color: var(--ink); font-family: var(--sans); overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0;
+  -webkit-font-smoothing: antialiased; }
+html:fullscreen body { padding: 0; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; overflow: hidden;
+  background: var(--night); cursor: pointer; opacity: 0; transition: opacity 1s ease; }
+#stage.ready { opacity: 1; }
+#sky { position: absolute; left: 0; top: 0; width: 3600px; height: 1080px; display: block; max-width: none; will-change: transform; }
+#tw { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#clouds { position: absolute; left: 0; top: -24px; width: 4200px; height: 470px; display: block; max-width: none; will-change: transform; }
+.m { position: absolute; box-sizing: border-box; display: none; will-change: transform, opacity; }
+.m.on { display: block; }
+.ph { border-radius: 0; overflow: hidden; box-shadow: 0 34px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06); background: #1a1f33; }
+.ph > .in { position: absolute; inset: -4%; background-size: cover; background-repeat: no-repeat; will-change: transform; }
+.head { font-family: var(--display); color: var(--ink); text-transform: uppercase; white-space: nowrap; text-align: center; line-height: 1; text-shadow: 0 2px 24px rgba(5, 8, 22, .55); }
+.bar { background: var(--terra); border-radius: 2px; }
+.orn { pointer-events: none; }
+.txt { color: var(--ink); }
+.kick { font: 600 16px/1.2 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--terra); }
+.ttl { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 68px; line-height: 1.02; color: var(--ink); text-wrap: balance; }
+.p { margin: 0; font: 400 23px/1.62 var(--sans); color: var(--mist); }
+.pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.pts li { display: flex; gap: 18px; align-items: baseline; font: 400 21px/1.45 var(--sans); color: var(--mist); }
+.pts b { color: var(--ink); font-weight: 600; }
+.dm { flex: none; width: 9px; height: 9px; background: var(--terra); transform: rotate(45deg); position: relative; top: -3px; }
+.q { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 32px; line-height: 1.25; color: var(--terra); }
+.col { display: flex; flex-direction: column; gap: 22px; }
+.slot { width: 120px; height: 4px; }
+.slot.c { margin-inline: auto; }
+.center { text-align: center; align-items: center; }
+.tag { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 40px; line-height: 1.2; color: var(--ink); }
+.small { margin: 0; font: 400 20px/1.6 var(--sans); color: var(--mist); }
+.ar-h { margin: 0; font: 700 70px/1.3 var(--arabic); color: var(--ink); direction: rtl; }
+.ar-names { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; direction: rtl; }
+.ar-names li { font: 400 42px/1.45 var(--arabic); color: var(--ink); }
+.thanks { font-family: var(--display); font-size: 200px; line-height: 1; color: var(--ink); text-transform: uppercase; letter-spacing: .02em; }
+.w { display: inline-block; white-space: nowrap; }
+.wm { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .14em; margin: 0 -.04em -.14em; }
+.wi, .lw { display: inline-block; will-change: transform, opacity; }
+#count { position: absolute; right: 120px; bottom: 54px; font: 600 14px/1 var(--sans); letter-spacing: .3em; color: var(--dim); font-variant-numeric: tabular-nums; transition: opacity .6s ease; }
+#ui { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 5;
+  display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--panel); border: 1px solid var(--hair); transition: opacity .5s ease; }
+#ui.idle { opacity: 0; }
+#ui button { all: unset; cursor: pointer; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); font: 600 14px/1 var(--sans); }
+#ui button:hover { background: rgba(229, 155, 114, .2); }
+#ui button:focus-visible { outline: 2px solid var(--terra); outline-offset: 1px; }
+#ui button[aria-pressed="false"] { color: var(--dim); }
+#hint { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; white-space: nowrap;
+  font: 500 14px/1 var(--sans); letter-spacing: .08em; color: var(--mist); background: var(--panel); border: 1px solid var(--hair);
+  border-radius: 999px; padding: 11px 20px; transition: opacity .8s ease; pointer-events: none; }
+#hint.gone { opacity: 0; }
+#notes { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 58px); max-height: 40vh; overflow: auto; z-index: 4; box-sizing: border-box;
+  background: var(--panel); border: 1px solid var(--hair); border-radius: 14px; padding: 16px 20px; font: 17px/1.55 var(--sans); color: var(--ink); }
+#notes b { display: block; margin-bottom: 8px; font: 600 12px/1 var(--sans); letter-spacing: .2em; color: var(--terra); }
+@media (max-width: 640px) { #hint { white-space: normal; text-align: center; width: min(86vw, 420px); } }
+</style>
+
+<div id="stage" role="region" aria-label="Presentation: The Architecture of Empty Space">
+  <img id="sky" alt="" src="__SKY__">
+  <canvas id="tw" width="1920" height="1080"></canvas>
+  <img id="clouds" alt="" src="__CLOUDS__">
+  <div id="layer"></div>
+  <div id="count">00 / 00</div>
+</div>
+<div id="hint">Click or press → to begin · F full screen · N notes · M sound</div>
+<div id="notes" hidden></div>
+<div id="ui">
+  <button id="bPrev" aria-label="Previous slide" title="Previous (←)">‹</button>
+  <button id="bNext" aria-label="Next slide" title="Next (→)">›</button>
+  <button id="bSound" aria-label="Sound" aria-pressed="true" title="Sound (M)">♪</button>
+  <button id="bNotes" aria-label="Speaker notes" aria-pressed="false" title="Speaker notes (N)">✎</button>
+  <button id="bFull" aria-label="Full screen" title="Full screen (F)">⛶</button>
+</div>
+
+<script>
+"use strict";
+const VIDEO = /video=1/.test(location.search);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches && !VIDEO;
+const IMG = __IMAGES__;
+const AUD = __AUDIO__;
+const SL = __SLIDES__;
+const NOTES = __NOTES__;
+const ORN = __ORNAMENT__;
+const W = 1920, H = 1080, N = SL.length;
+const $ = id => document.getElementById(id);
+const stage = $("stage"), layer = $("layer");
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const E = { out: t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t), cub: t => 1 - Math.pow(1 - t, 3), inC: t => t * t * t,
+  io: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, sine: t => 0.5 - 0.5 * Math.cos(Math.PI * t) };
+let vnow = 0;
+const now = () => VIDEO ? vnow : performance.now();
+const T = { morph: 1.25, exit: 0.95, enter: 1.15, enterDelay: 0.12, txt: 0.72, txtExit: 0.32, pan: 1.4 };
+
+/* ---------- build one DOM node per element id ---------- */
+const NODES = {};
+function splitText(el, mode) {
+  const units = [];
+  const walk = node => [...node.childNodes].forEach(c => {
+    if (c.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(" ")); return; }
+        if (mode === "words") { const m = document.createElement("span"); m.className = "wm"; const i = document.createElement("span"); i.className = "wi"; i.textContent = tok; m.appendChild(i); frag.appendChild(m); units.push(i); }
+        else { const w = document.createElement("span"); w.className = "lw"; w.textContent = tok; frag.appendChild(w); units.push(w); }
+      });
+      c.replaceWith(frag);
+    } else if (c.nodeType === 1) {
+      if (mode === "lines" && c.tagName === "B") { c.classList.add("lw"); units.push(c); return; }
+      walk(c);
+    }
+  });
+  walk(el); return units;
+}
+function makeNode(id, s) {
+  const el = document.createElement("div"); el.className = "m"; el.dataset.id = id;
+  if (s.type === "photo") { el.classList.add("ph"); const i = document.createElement("div"); i.className = "in";
+    i.style.backgroundImage = `url("${IMG[s.img]}")`; el.appendChild(i); el.inner = i;
+    const im = new Image(); im.onload = () => { el.asp = im.naturalWidth / im.naturalHeight; }; im.src = IMG[s.img]; }
+  else if (s.type === "head") { el.classList.add("head"); el.textContent = s.text; }
+  else if (s.type === "bar") el.classList.add("bar");
+  else if (s.type === "orn") { el.classList.add("orn"); el.innerHTML = ORN; }
+  else if (s.type === "text") {
+    el.classList.add("txt"); el.innerHTML = s.html;
+    el.tracks = [...el.querySelectorAll("[data-a]")].map(x => { const tr = { el: x, kind: x.dataset.a, t: parseFloat(x.dataset.t || "0") };
+      if (tr.kind === "words" || tr.kind === "lines") tr.units = splitText(x, tr.kind);
+      if (tr.kind === "point") { tr.dm = x.querySelector(".dm"); tr.tx = x.querySelector("span"); }
+      return tr; });
+  }
+  layer.appendChild(el); NODES[id] = el; return el;
+}
+SL.forEach(sl => Object.entries(sl.els).forEach(([id, s]) => { if (!NODES[id]) makeNode(id, s); }));
+
+/* ---------- text animation inside a text block ---------- */
+const P = (lt, d, dur) => clamp((lt - d) / dur);
+function setS(el, o, y, blur, x = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+  el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none"; }
+function textAt(node, lt) {
+  (node.tracks || []).forEach(tr => {
+    const t = lt - tr.t, el = tr.el;
+    switch (tr.kind) {
+      case "words": tr.units.forEach((u, k) => { const e = E.out(P(t, k * 0.06, 1.1)); u.style.transform = `translateY(${((1 - e) * 135).toFixed(2)}%)`; }); break;
+      case "lines": (tr.groups || [tr.units]).forEach((g, k) => { const e = E.out(P(t, k * 0.07, 1.0)); g.forEach(u => setS(u, e, (1 - e) * 14, (1 - e) * 3)); }); break;
+      case "fadeup": { const e = E.out(P(t, 0, 1.0)); setS(el, e, (1 - e) * 16, (1 - e) * 3); break; }
+      case "point": { const a = E.out(P(t, 0, 0.8)), b = E.out(P(t, 0.06, 1.0)); tr.dm.style.transform = `rotate(45deg) scale(${a.toFixed(3)})`; setS(tr.tx, b, 0, (1 - b) * 3, (1 - b) * -22); break; }
+    }
+  });
+}
+function groupLines() {
+  Object.values(NODES).forEach(n => (n.tracks || []).forEach(tr => {
+    if (tr.kind !== "lines") return;
+    const groups = []; let top = null;
+    tr.units.forEach(u => { const y = u.offsetTop; if (top === null || Math.abs(y - top) > 6) { groups.push([]); top = y; } groups[groups.length - 1].push(u); });
+    tr.groups = groups;
+  }));
+}
+
+/* ---------- resolve the bar position from each slide's slot ---------- */
+function measureSlots() {
+  SL.forEach(sl => Object.entries(sl.els).forEach(([id, s]) => {
+    if (s.type !== "text") return;
+    const n = NODES[id]; n.classList.add("on"); place(n, s, 1);
+    const slot = n.querySelector(".slot"); if (!slot || !sl.els.bar) return;
+    let x = 0, y = 0, e = slot; while (e && e !== n) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    Object.assign(sl.els.bar, { x: s.x + x, y: s.y + y, w: slot.offsetWidth, h: slot.offsetHeight });
+  }));
+  Object.values(NODES).forEach(n => n.classList.remove("on"));
+}
+
+/* ---------- apply a state to a node ---------- */
+function place(n, s, op, extra) {
+  const st = n.style; extra = extra || {};
+  st.left = (s.x + (extra.dx || 0)).toFixed(2) + "px"; st.top = (s.y + (extra.dy || 0)).toFixed(2) + "px";
+  if (s.w != null) st.width = s.w.toFixed(2) + "px";
+  if (s.h != null) st.height = s.h.toFixed(2) + "px";
+  st.opacity = clamp(op * (s.op == null ? 1 : s.op)).toFixed(3);
+  st.zIndex = s.z || 1;
+  if (s.type === "head") { st.fontSize = s.fs.toFixed(2) + "px"; st.letterSpacing = s.ls.toFixed(4) + "em"; }
+  if (s.type === "photo") {
+    st.borderRadius = s.shape === "circle" ? "50%" : s.shape === "band" ? "40px 40px 0 0" : `${(s.w / 2).toFixed(1)}px ${(s.w / 2).toFixed(1)}px 0 0`;
+    st.filter = extra.gray ? `grayscale(${extra.gray.toFixed(3)})` : "none";
+    if (n.inner && n.asp) {
+      const cw = s.w * 1.08, ch = s.h * 1.08, sc = Math.max(cw / (n.asp * ch), 1) * ch;   // cover height
+      const iw = Math.max(cw, n.asp * ch), ih = Math.max(ch, cw / n.asp);
+      const fx = s.focus ? s.focus[0] : 0.5, fy = s.focus ? s.focus[1] : 0.5;
+      const ox = clamp(fx * iw - cw / 2, 0, iw - cw), oy = clamp(fy * ih - ch * 0.55, 0, ih - ch);
+      n.inner.style.backgroundSize = `${iw.toFixed(1)}px ${ih.toFixed(1)}px`;
+      n.inner.style.backgroundPosition = `${(-ox).toFixed(1)}px ${(-oy).toFixed(1)}px`;
+    }
+  }
+  st.transform = extra.rot ? `rotate(${extra.rot.toFixed(2)}deg)` : "none";
+}
+function mix(a, b, e) { const o = Object.assign({}, b); ["x", "y", "w", "h", "fs", "ls", "op"].forEach(k => { if (a[k] != null && b[k] != null) o[k] = lerp(a[k], b[k], e); }); return o; }
+
+/* ---------- state ---------- */
+let cur = 0, from = -1, tStart = 0, inTrans = false, shown = new Set();
+function go(i) {
+  if (i < 0 || i >= N || i === cur) return;
+  from = cur; cur = i; tStart = now(); inTrans = true;
+  sound(); notes(); count();
+  Object.entries(SL[cur].els).forEach(([id, s]) => { if (s.type === "text") resetText(NODES[id]); });
+}
+function resetText(n) { (n.tracks || []).forEach(tr => { ["opacity", "transform", "filter"].forEach(k => tr.el.style[k] = ""); }); }
+function count() {
+  const imgs = SL.map((s, k) => s.counted ? k : -1).filter(k => k >= 0), k = imgs.indexOf(cur);
+  const c = $("count"); c.style.opacity = k >= 0 ? 1 : 0;
+  if (k >= 0) c.textContent = String(k + 1).padStart(2, "0") + " / " + String(imgs.length).padStart(2, "0");
+}
+
+/* ---------- twinkling stars over the painted sky ---------- */
+const TW = [];
+(function () { let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 140; k++) TW.push([r() * 3600, Math.pow(r(), 1.3) * 1000, 0.7 + r() * 1.3, r() * 6.28, 0.6 + r() * 1.6]); })();
+const twc = $("tw").getContext("2d");
+function twinkle(T, pan) {
+  twc.clearRect(0, 0, W, H);
+  TW.forEach(([x, y, r, ph, sp]) => {
+    const sx = x - pan; if (sx < -5 || sx > W + 5) return;
+    const a = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(T * sp + ph), 3);
+    twc.globalAlpha = a; twc.fillStyle = "#F4F6FF"; twc.beginPath(); twc.arc(sx, y, r, 0, 6.2832); twc.fill();
+    if (r > 1.6) { twc.globalAlpha = a * 0.25; twc.fillRect(sx - r * 4, y - 0.5, r * 8, 1); twc.fillRect(sx - 0.5, y - r * 4, 1, r * 8); }
+  });
+  twc.globalAlpha = 1;
+}
+
+/* ---------- render ---------- */
+function frame() {
+  const Tm = now() / 1000, t = (now() - tStart) / 1000;
+  const A = from >= 0 ? SL[from] : null, B = SL[cur];
+  if (inTrans && t >= T.enter + T.enterDelay + 0.05 && t >= T.pan) inTrans = false;
+  const pa = A ? A.pan : B.pan, pan = inTrans ? lerp(pa, B.pan, E.io(clamp(t / T.pan))) : B.pan;
+  $("sky").style.transform = `translateX(${(-pan).toFixed(2)}px)`;
+  $("clouds").style.transform = `translateX(${(-pan * 1.3 + 18 * Math.sin(Tm * 0.05)).toFixed(2)}px)`;
+  twinkle(Tm, pan);
+  const ids = new Set(Object.keys(B.els)); if (inTrans && A) Object.keys(A.els).forEach(id => ids.add(id));
+  Object.keys(NODES).forEach(id => { if (!ids.has(id)) NODES[id].classList.remove("on"); });
+  ids.forEach(id => {
+    const n = NODES[id], a = inTrans && A ? A.els[id] : null, b = B.els[id];
+    n.classList.add("on");
+    if (a && b) {                                                     // same element on both slides: it morphs
+      place(n, mix(a, b, E.io(clamp(t / T.morph))), 1);
+      if (b.type === "photo") photoIdle(n, b, t);
+    } else if (a) {                                                   // leaving element
+      if (a.type === "text") { const e = E.cub(clamp(t / T.txtExit)); place(n, a, 1 - e, { dy: -18 * e }); if (e >= 1) n.classList.remove("on"); }
+      else { const x = a.exit || { dx: 0, dy: 0 }, e = E.inC(clamp(t / T.exit)); place(n, a, x.fade ? 1 - e : 1, { dx: (x.dx || 0) * e, dy: (x.dy || 0) * e, rot: (x.rot || 0) * e });
+        if (t >= T.exit) n.classList.remove("on"); }
+    } else {                                                          // arriving element
+      if (b.type === "text") { const lt = t - (inTrans || from >= 0 ? T.txt : 0.4); place(n, b, lt > -0.05 ? 1 : 0); textAt(n, lt); }
+      else {
+        const en = b.enter || {}, d = (en.delay || 0) + (from >= 0 ? T.enterDelay : 0.3), e = E.cub(clamp((t - d) / (en.dur || T.enter)));
+        const fade = en.fade ? e : (t >= d ? 1 : 0);
+        place(n, b, fade, { dx: (en.dx || 0) * (1 - e), dy: (en.dy || 0) * (1 - e), rot: (en.rot || 0) * (1 - e), gray: en.gray ? 1 - E.sine(clamp((t - d) / ((en.dur || T.enter) + 0.8))) : 0 });
+        if (b.type === "photo") photoIdle(n, b, t - d);
+      }
+    }
+  });
+}
+function photoIdle(n, s, t) { if (!n.inner) return; const z = reduce ? 1 : 1 + 0.06 * Math.exp(-Math.max(0, t) / 4.5); n.inner.style.transform = `scale(${z.toFixed(4)})`; }
+function loop() { frame(); requestAnimationFrame(loop); }
+
+/* ---------- sound ---------- */
+let actx = null, master = null, bufs = {}, soundOn = true, padStarted = false;
+function b64buf(s) { const bin = atob(s.split(",")[1]); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a.buffer; }
+function initAudio() {
+  if (actx || VIDEO) return;
+  try { actx = new (window.AudioContext || window.webkitAudioContext)(); master = actx.createGain(); master.gain.value = soundOn ? 1 : 0; master.connect(actx.destination);
+    Object.entries(AUD).forEach(([k, s]) => actx.decodeAudioData(b64buf(s)).then(b => { bufs[k] = b; if (k === "pad") startPad(); }).catch(() => {}));
+  } catch (_) { actx = null; }
+}
+function startPad() { if (padStarted || !bufs.pad) return; padStarted = true;
+  const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = bufs.pad; src.loop = true;
+  g.gain.setValueAtTime(0, actx.currentTime); g.gain.linearRampToValueAtTime(0.22, actx.currentTime + 5); src.connect(g); g.connect(master); src.start(); }
+function sound() { if (!actx) return; if (actx.state === "suspended") actx.resume(); if (!bufs.soft) return;
+  const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = bufs.soft; g.gain.value = 0.8; s.connect(g); g.connect(master); s.start(); }
+function toggleSound() { soundOn = !soundOn; $("bSound").setAttribute("aria-pressed", String(soundOn)); if (master) master.gain.setTargetAtTime(soundOn ? 1 : 0, actx.currentTime, 0.1); }
+
+/* ---------- notes, sizing, controls ---------- */
+function notes() { $("notes").innerHTML = "<b>SPEAKER NOTES</b>" + NOTES[cur].replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function fit() { const cs = getComputedStyle(document.body);
+  const s = Math.min((innerWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / W, innerHeight / H);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`; }
+const next = () => { initAudio(); hintOff(); go(cur + 1); }, prev = () => go(cur - 1);
+function hintOff() { $("hint").classList.add("gone"); }
+function full() { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (_) {} }
+stage.addEventListener("click", next);
+$("bNext").addEventListener("click", e => { e.stopPropagation(); next(); });
+$("bPrev").addEventListener("click", e => { e.stopPropagation(); prev(); });
+$("bSound").addEventListener("click", e => { e.stopPropagation(); initAudio(); toggleSound(); });
+$("bNotes").addEventListener("click", e => { e.stopPropagation(); const n = $("notes"); n.hidden = !n.hidden; $("bNotes").setAttribute("aria-pressed", String(!n.hidden)); });
+$("bFull").addEventListener("click", e => { e.stopPropagation(); initAudio(); full(); });
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === "Home") go(0); else if (e.key === "End") go(N - 1);
+  else if (e.key === "f" || e.key === "F") { initAudio(); full(); }
+  else if (e.key === "m" || e.key === "M") { initAudio(); toggleSound(); }
+  else if (e.key === "n" || e.key === "N") $("bNotes").click();
+});
+let tx = null;
+stage.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
+stage.addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 40) { e.preventDefault(); dx < 0 ? next() : prev(); } });
+addEventListener("mousemove", () => { $("ui").classList.remove("idle"); clearTimeout(window.__idle); window.__idle = setTimeout(() => $("ui").classList.add("idle"), 2600); });
+addEventListener("resize", fit);
+try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(() => {}); } catch (_) {}
+
+/* ---------- boot ---------- */
+const booted = (async () => {
+  fit();
+  await Promise.all([document.fonts.ready.catch(() => {}), ...[...document.images].map(im => im.decode ? im.decode().catch(() => {}) : 0)]);
+  await new Promise(r => { const chk = () => Object.values(NODES).every(n => !n.inner || n.asp) ? r() : setTimeout(chk, 30); chk(); });
+  measureSlots(); groupLines(); notes(); count();
+  stage.classList.add("ready");
+  if (VIDEO) { stage.style.transition = "none"; ["hint", "ui"].forEach(id => $(id).hidden = true); }
+  else { tStart = now(); requestAnimationFrame(loop); setTimeout(hintOff, 9000); }
+})();
+window.__pres = { booted, count: N, start: () => { vnow = 0; tStart = 0; frame(); }, go: (i, ms) => { vnow = ms; go(i); frame(); }, at: ms => { vnow = ms; frame(); } };
+</script>

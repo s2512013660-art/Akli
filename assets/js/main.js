@@ -23,7 +23,7 @@
     "brand": "Bawabat Al-Emar",
     "brand.sub": "GENERAL CONTRACTING",
     "nav.next": "Next",
-    "hero.title": "Bawabat Al‑Emar",
+    "hero.title": "Bawabat Al-Emar",
     "hero.tagline": "Experience you can see on site",
     "hero.since": "Since 2007",
     "about.title": "Field experience since 2007",
